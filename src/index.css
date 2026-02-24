@@ -1,68 +1,348 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --color-brandYellow: #0ceded;
+  --color-brandDark: #0F172A;
+  --color-brandGray: #1E293B;
+  --color-boostBlue: #0056b3;
+  --color-boostTag: #FFF9C4;
+  --shadow-glow: 0 0 20px rgba(255, 193, 7, 0.3);
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+/* Custom Scrollbar */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Base Animations */
+.fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.slide-in { animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-a:hover {
-  color: #535bf2;
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+/* Modal Slide Up Animation */
+@keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.modal-slide-up {
+    animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Smooth hover animation for cards/buttons */
+.soft-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.soft-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(15, 23, 42, 0.18);
 }
 
-button {
+/* Global smoothness for micro-interactions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform, left, width;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Glassmorphism */
+.glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.dark .glass {
+    background: rgba(15, 23, 42, 0.7);
+}
+
+/* Toggle Switch */
+.toggle-checkbox:checked { right: 0; border-color: #10B981; }
+.toggle-checkbox:checked + .toggle-label { background-color: #10B981; }
+
+/* PRINT STYLES (For Invoice) */
+@media print {
+    body * { visibility: hidden; }
+    #invoice-print-area, #invoice-print-area * { visibility: visible; }
+    #invoice-print-area {
+      position: relative !important;
+      left: 0;
+      top: 0;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: white;
+      color: black;
+    }
+    .no-print { display: none !important; }
+}
+
+/* LOGO SPIN + TOOL GLITCH */
+@keyframes logoSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(360deg) scale(1.1); }
+    100% { transform: rotate(720deg) scale(1); }
+}
+.logo-spin {
+    animation: logoSpin 1s ease-in-out;
+}
+
+@keyframes toolGlitch {
+  0% { letter-spacing: 0px; transform: scale(1); }
+  20% { letter-spacing: 2px; transform: scale(1.1) rotate(-2deg); }
+  40% { letter-spacing: -1px; transform: scale(1.05) rotate(1deg); }
+  60% { letter-spacing: 3px; transform: scale(1.15); }
+  80% { letter-spacing: 0px; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.logo-glitch:hover .logo-text-main {
+  animation: toolGlitch 0.6s ease-out;
+}
+
+/* QUICK ACTION ICON ANIMATIONS */
+@keyframes boxRealOpen {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.1) rotate(-8deg); }
+  60% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes truckDrive {
+  0% { transform: translateX(-10%) scale(1); }
+  50% { transform: translateX(20%) scale(1.03); }
+  100% { transform: translateX(0%) scale(1); }
+}
+@keyframes walletBounce {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) scale(1.06); }
+  60% { transform: translateY(2px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes chartGrow {
+  0% { transform: scale(0.7) translateY(4px); opacity: 0.4; }
+  70% { transform: scale(1.1) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); }
+}
+.quick-action-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.quick-action-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 35px rgba(15, 23, 42, 0.25);
+}
+.quick-action-card:hover .quick-box-icon {
+  animation: boxRealOpen 0.7s ease-out forwards;
+}
+.quick-action-card:hover .quick-truck-icon {
+  animation: truckDrive 0.7s ease-out;
+}
+.quick-action-card:hover .quick-wallet-icon {
+  animation: walletBounce 0.6s ease-out;
+}
+.quick-action-card:hover .quick-analytics-icon {
+  animation: chartGrow 0.6s ease-out;
+}
+
+/* ORDER TAB FLOW / PROGRESS LOOK */
+.order-tabs-gradient {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.5), rgba(59,130,246,0.5), rgba(16,185,129,0.7));
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* STICK MAN RUNNING ANIMATION */
+@keyframes runBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-run {
+  animation: runBounce 0.4s infinite ease-in-out;
+}
+@keyframes cloudPuff {
+  0% { transform: scale(0); opacity: 0.8; }
+  100% { transform: scale(1.5) translateX(-10px); opacity: 0; }
+}
+.dust-cloud {
+  animation: cloudPuff 0.6s infinite linear;
+}
+
+/* --- QUANTITY SELECTOR STYLES --- */
+.quantity-selector {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 8px;
+  background: white;
+  border: 2px solid #0ceded;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: quantitySlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .quantity-selector {
+  background: #1e293b;
+  border-color: #0ceded;
+}
+.quantity-selector.active {
+  display: block;
+}
+@keyframes quantitySlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.quantity-btn {
+  display: inline-block;
+  padding: 8px 16px;
+  margin: 4px;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 2px solid transparent;
   border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  font-weight: 700;
+  font-size: 13px;
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: all 0.2s ease;
+  text-align: center;
+  min-width: 60px;
 }
-button:hover {
-  border-color: #646cff;
+.dark .quantity-btn {
+  background: #334155;
+  color: #e2e8f0;
 }
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+.quantity-btn:hover {
+  background: #0ceded;
+  color: #000;
+  border-color: #0ceded;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(12, 237, 237, 0.3);
+}
+.quantity-input-wrapper {
+  position: relative;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+/* Unit Type Select Options Styling */
+.unit-select-custom option {
+  background: #f1f5f9;
+  color: #1e293b;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dark .unit-select-custom option {
+  background: #334155;
+  color: #e2e8f0;
+}
+.unit-select-custom option:hover,
+.unit-select-custom option:checked {
+  background: #0ceded !important;
+  color: #000 !important;
+  font-weight: 700;
+}
+
+/* --- VEHICLE SUGGESTION ANIMATIONS --- */
+@keyframes realBikeEnter {
+    0% { transform: translateX(-100%) rotate(-5deg); opacity: 0; }
+    60% { transform: translateX(10%) rotate(2deg); opacity: 1; }
+    80% { transform: translateX(-5%) rotate(0deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+}
+.vehicle-anim-bike {
+    animation: realBikeEnter 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes realAutoEnter {
+    0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+    60% { transform: scale(1.1) translateY(-5px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); }
+}
+.vehicle-anim-auto {
+    animation: realAutoEnter 0.8s ease-out forwards;
+}
+@keyframes realTruckEnter {
+    0% { transform: translateX(-120%); opacity: 0; }
+    70% { transform: translateX(10%); opacity: 1; }
+    100% { transform: translateX(0); }
+}
+.vehicle-anim-truck {
+    animation: realTruckEnter 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --- UPDATED ANIMATION: SPLASH SCREEN REVEAL WITH TOOLS CLASH --- */
+@keyframes splashExit {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.1); pointer-events: none; visibility: hidden; }
+}
+.splash-container {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #0F172A; /* Slate 900 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: splashExit 0.8s ease-in-out forwards;
+    animation-delay: 3.2s; /* Increased delay to allow tool animation */
+}
+
+/* Tools Animations */
+@keyframes hammerThrow {
+    0% { transform: translate(-150%, 150%) rotate(-90deg) scale(0.5); opacity: 0; }
+    40% { opacity: 1; }
+    70% { transform: translate(0, 0) rotate(-15deg) scale(1.2); } /* Impact Point */
+    85% { transform: translate(-40px, 40px) rotate(-45deg) scale(1); opacity: 1; } /* Recoil */
+    100% { transform: translate(-100px, 100px) rotate(-90deg) scale(0.8); opacity: 0; } /* Fade Out */
+}
+@keyframes spannerThrow {
+    0% { transform: translate(150%, 150%) rotate(90deg) scale(0.5); opacity: 0; }
+    40% { opacity: 1; }
+    70% { transform: translate(0, 0) rotate(-15deg) scale(1.2); } /* Impact Point */
+    85% { transform: translate(-40px, 40px) rotate(-45deg) scale(1); opacity: 1; } /* Recoil */
+    100% { transform: translate(-100px, 100px) rotate(-90deg) scale(0.8); opacity: 0; } /* Fade Out */
+}
+@keyframes clashSpark {
+    0%, 65% { opacity: 0; transform: scale(0); }
+    70% { opacity: 1; transform: scale(2) rotate(45deg); } /* FLASH */
+    85% { opacity: 0; transform: scale(2.5); }
+    100% { opacity: 0; }
+}
+@keyframes logoBurstReveal {
+    0%, 75% { transform: scale(0); opacity: 0; }
+    85% { transform: scale(1.1); opacity: 1; }
+    90% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.splash-hammer { animation: hammerThrow 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-spanner { animation: spannerThrow 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-spark { animation: clashSpark 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-logo-reveal { animation: logoBurstReveal 2.5s ease-out forwards; }
+
+/* Truck Bounce for Order Page - FIXED DIRECTION */
+@keyframes truckDriveBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+.animate-truck-bounce {
+    animation: truckDriveBounce 0.6s infinite ease-in-out;
 }
